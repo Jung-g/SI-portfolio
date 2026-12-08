@@ -179,6 +179,13 @@ footer a{margin-right:18px}
 .arch .hit{fill:var(--accent);stroke:var(--accent)}.arch .on,.arch text.on{fill:var(--bg)}
 .arch .grp{fill:none;stroke:var(--accent);stroke-width:1.4}
 .arch .ar{stroke:var(--ink-3);stroke-width:1.4;fill:none}.arch .mk{fill:var(--ink-3)}
+.focus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.focus a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:inherit}
+.focus a:hover{border-color:var(--accent);text-decoration:none}
+.focus b{display:block;font-size:14.5px;margin-bottom:4px}.focus span{display:block;font-size:12.8px;color:var(--ink-2);line-height:1.55}
+.focus-h{margin-top:40px;font-family:ui-monospace,monospace;font-size:12px;color:var(--accent);font-weight:700}
+@media(max-width:900px){.focus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.focus{grid-template-columns:minmax(0,1fr)}}
 @media print{.nav{display:none}body::before{display:none}.case{break-before:page}.side{position:static}}
 </style>
 </head>
@@ -199,13 +206,21 @@ footer a{margin-right:18px}
   <div class="wrap">
     <span class="status"><i></i>신입 백엔드 개발 지원</span>
     <h1>교내 API 이용 관리 시스템의 서버와 DB를 맡은 <em>신입 백엔드 개발자</em></h1>
-    <p class="lead">누가 어떤 값을 입력하고 다음 시스템이 무엇을 받는지, 실제 응답과 저장된 기록까지 열어 확인하는 방식으로 일해 왔습니다. 아래 세 프로젝트는 그 기록을 따라 정리했습니다.</p>
+    <p class="lead">요청 한 건이 어떤 검사를 거쳐 저장되고, 다음 시스템이 어떤 응답을 받는지를 설계하고 실제 값으로 확인합니다. 한도 정산, 인가, 외부 API 연동, 응답 형식을 중심으로 세 프로젝트를 정리했습니다.</p>
     <div class="stack"><span>PostgreSQL</span><span>Node.js</span><span>Express</span><span>DeepL API</span><span>REST API</span><span>FastAPI</span><span>Python</span><span>MSSQL</span></div>
 
     <div class="glance">
       <a class="gcard" href="#llm"><span class="no">01 / FIRST PROJECT</span><h3>교내 LLM API 가상키 시스템</h3><p>가상키로 들어온 요청이 학생별 사용 기록으로 남는 흐름과 제가 맡은 백엔드·DB 범위</p><div class="kv"><span><b>Role</b> Backend · DB</span><span>Node · PostgreSQL</span></div></a>
-      <a class="gcard" href="#sign"><span class="no">02</span><h3>수어술술</h3><p>DeepL 다국어 번역 연동, 문장 번역에서 났던 응답 형식 오류 수정</p><div class="kv"><span><b>Role</b> Backend API · App 공동</span><span>FastAPI · DeepL</span></div></a>
+      <a class="gcard" href="#sign"><span class="no">02</span><h3>수어술술</h3><p>DeepL 다국어 번역 연동, 응답 형식 오류 수정, 날짜별 학습 기록 조회 API</p><div class="kv"><span><b>Role</b> Backend API · App 공동</span><span>FastAPI · DeepL</span></div></a>
       <a class="gcard" href="#capstone"><span class="no">03</span><h3>캡스톤 · AI 기반 다이어트 솔루션(ADD)</h3><p>음식 사진 한 장에 식단 서버가 받는 응답: 음식별 결과와 한 끼 총열량</p><div class="kv"><span><b>Role</b> AI Server</span><span>FastAPI · YOLO</span></div></a>
+    </div>
+
+    <div class="focus-h">BACKEND FOCUS</div>
+    <div class="focus">
+      <a href="#llm"><b>정합성 · 동시성</b><span>호출 전 한도 예약, 호출 후 실사용량 정산. 승인은 처리 시점 상태로 재검증</span></a>
+      <a href="#llm"><b>인가</b><span>역할 검사 뒤에도 담당 강좌·키 소유자 관계를 서버에서 재검사</span></a>
+      <a href="#sign"><b>외부 API 연동</b><span>공급자 어댑터, DeepL, 우리말샘. 조회 결과는 DB에 캐시</span></a>
+      <a href="#capstone"><b>API · 응답 설계</b><span>음식별 결과와 합계를 분리하고, 실패해도 같은 형식으로 응답</span></a>
     </div>
   </div>
 </header>
@@ -410,6 +425,26 @@ billing_detail  <span class="c">→</span> <span class="n">정산 근거(jsonb)<
       <p class="cap">수정 전 코드는 문제 구조를 보여 주려고 재구성한 것이고, 수정 후는 서버 코드와 같습니다.</p>
       <div class="note ok"><i>✓</i><div><b>결과</b> 선택한 언어로 문장 전체가 표시되었고, 언어 선택과 다국어 입력 처리도 모바일 화면에서 다시 확인했습니다.</div></div>
       <div class="note warn"><i>→</i><div><b>돌아보면</b> 오류가 난 뒤에야 실제 응답을 열어 봤습니다. 이후로는 작업을 시작할 때 응답을 쓸 사람과 예시 한 건부터 맞춰 봅니다.</div></div>
+
+      <h3><small>CALENDAR</small>날짜를 누르면 그날 공부한 기록을 돌려주는 API</h3>
+      <p>학습 달력에서 날짜 한 칸을 누르면 그날 공부한 내용을 볼 수 있어야 했습니다. 학습 코스와 사용자별 이력에 맞게 테이블을 고치고, 날짜별 기록을 조회하는 API를 만들어 앱에 연결했습니다.</p>
+      <ul class="ck">
+        <li><b>달력 표시</b> — <code class="i">GET /study/calendar</code> 완료한 학습 날짜 목록과 연속 학습일(<code class="i">streak_days</code>), 최장 연속일(<code class="i">best_streak</code>)</li>
+        <li><b>하루 상세</b> — <code class="i">GET /study/records/day?date_str=YYYY-MM-DD</code> 선택한 날의 0시부터 다음 날 0시 전까지를 범위로 조회</li>
+        <li><b>조회 범위</b> — 로그인 토큰에서 얻은 사용자 ID로만 조회해 본인 기록만 반환</li>
+        <li><b>코스·단계 이름</b> — 학습 이력에 코스와 단계 이름 테이블을 조인하고, 단계 이름이 없는 기록도 빠지지 않게 outer join</li>
+        <li><b>예외</b> — 날짜 형식이 잘못되면 오류 대신 빈 목록으로 응답</li>
+      </ul>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><b>GET /study/records/day → 응답 형식</b><em>JSON</em></div>
+<pre>{
+  <span class="s">"date"</span>: <span class="s">"2026-05-20"</span>,
+  <span class="s">"items"</span>: [
+    { <span class="s">"sid"</span>: <span class="n">1</span>, <span class="s">"study_course"</span>: <span class="s">"(코스 이름)"</span>, <span class="s">"step"</span>: <span class="n">2</span>,
+      <span class="s">"step_name"</span>: <span class="s">"(단계 이름)"</span>, <span class="s">"study_time"</span>: <span class="s">"2026-05-20T19:42:10"</span>,
+      <span class="s">"complete"</span>: <span class="n">true</span> }
+  ]
+}</pre></div>
+      <p class="cap">키 이름과 구조는 서버 코드 그대로이고, 값은 예시입니다.</p>
     </div>
   </div>
 </section>
