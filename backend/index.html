@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정근 · 백엔드 개발 포트폴리오</title>
+<meta name="description" content="교내 API 이용 관리 시스템의 백엔드·DB를 맡은 신입 백엔드 개발자 정근의 포트폴리오. LLM API 가상키 시스템, 수어술술, 캡스톤(AI 기반 다이어트 솔루션, ADD)">
+<meta property="og:title" content="정근 · 백엔드 개발 포트폴리오">
+<meta property="og:description" content="가상키 요청이 학생별 사용 기록으로 남는 흐름, DeepL 응답 형식 오류 수정, 음식 분석 API 응답 설계">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jgit.cloud/backend/">
+<link rel="canonical" href="https://jgit.cloud/backend/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314181f'/%3E%3Ctext x='16' y='22.5' font-size='17' text-anchor='middle' fill='%2368e0a8' font-family='monospace' font-weight='700'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fafaf9; --surface:#ffffff; --surface-2:#f3f3f1; --ink:#16181d; --ink-2:#555b66; --ink-3:#8a909b;
+  --line:#e6e6e2; --accent:#0f8a5f; --accent-2:#2f5bea; --accent-soft:#e3f5ec; --blue-soft:#e8eefe;
+  --warn:#b45309; --warn-soft:#fdf1e0;
+  --term:#101319; --term-bar:#181c24; --term-line:#242a35; --term-ink:#d9e0ee; --term-dim:#6f7a90;
+  --t-key:#8fb4ff; --t-str:#8fe3b4; --t-num:#ffcf8a; --t-com:#6b778f; --t-del:#ff9b9b; --t-add:#9ef0c3;
+  --grid:rgba(20,24,31,.045);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c0e12; --surface:#13161c; --surface-2:#1a1e26; --ink:#eceef3; --ink-2:#aab1be; --ink-3:#7c8493;
+    --line:#242932; --accent:#5fdba4; --accent-2:#86a6ff; --accent-soft:#12291f; --blue-soft:#172140;
+    --warn:#f0a35c; --warn-soft:#2a1d0e; --term:#090b0f; --term-bar:#12151b; --term-line:#20252f;
+    --grid:rgba(255,255,255,.035);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 520px);-webkit-mask-image:linear-gradient(#000,transparent 520px)}
+a{color:var(--accent-2);text-decoration:none}a:hover{text-decoration:underline}
+code,pre,.mono{font-family:ui-monospace,"JetBrains Mono","D2Coding",SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.logo{font-family:ui-monospace,monospace;font-weight:700;font-size:14.5px;color:var(--ink)}
+.logo span{color:var(--accent)}
+.nav ul{display:flex;gap:2px;list-style:none;overflow-x:auto}
+.nav li a{display:block;padding:6px 12px;border-radius:8px;color:var(--ink-2);font-size:14px;white-space:nowrap}
+.nav li a:hover,.nav li a.on{background:var(--surface-2);color:var(--ink);text-decoration:none}
+
+/* hero */
+.hero{padding:88px 0 56px}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.hero h1{margin-top:22px;font-size:clamp(34px,6.2vw,64px);line-height:1.12;letter-spacing:-.04em;font-weight:800;max-width:15em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{margin-top:22px;color:var(--ink-2);font-size:18px;max-width:38em}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.stack span{font-family:ui-monospace,monospace;font-size:12.5px;padding:4px 11px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+
+.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px}
+.gcard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;color:inherit;transition:.18s}
+.gcard:hover{border-color:var(--accent);transform:translateY(-3px);text-decoration:none;box-shadow:0 12px 30px -16px rgba(0,0,0,.25)}
+.gcard .no{font-family:ui-monospace,monospace;font-size:12px;color:var(--accent);font-weight:700}
+.gcard h3{font-size:18px;margin:8px 0 8px;letter-spacing:-.02em;line-height:1.35}
+.gcard p{font-size:14px;color:var(--ink-2);line-height:1.6;flex:1}
+.gcard .kv{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px}
+.gcard .kv b{color:var(--ink);font-weight:600}
+
+/* case study */
+.case{padding:84px 0 8px;border-top:1px solid var(--line);margin-top:56px}
+.case-head .no{font-family:ui-monospace,monospace;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.05em}
+.case-head h2{margin-top:10px;font-size:clamp(26px,4vw,40px);line-height:1.25;letter-spacing:-.035em;font-weight:800;max-width:20em}
+.case-head p{margin-top:14px;color:var(--ink-2);max-width:42em;font-size:17px}
+.main,.side{min-width:0}
+.case-body{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;margin-top:44px;align-items:start}
+.side{position:sticky;top:84px;font-size:14px}
+.side dl div{padding:12px 0;border-bottom:1px solid var(--line)}
+.side dt{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:var(--ink-3);text-transform:uppercase;margin-bottom:3px}
+.side dd{color:var(--ink);line-height:1.55}
+.side .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.side .tags span{font-family:ui-monospace,monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--surface-2);color:var(--ink-2)}
+.main>*+*{margin-top:18px}
+.main h3{font-size:22px;letter-spacing:-.025em;margin-top:56px;line-height:1.35}
+.main h3:first-child{margin-top:0}
+.main h3 small{display:block;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.07em;margin-bottom:6px}
+.main p{color:var(--ink-2)}
+.main p b,.main li b{color:var(--ink)}
+.main ul.ck{list-style:none}
+.main ul.ck li{position:relative;padding-left:22px;margin:8px 0;color:var(--ink-2)}
+.main ul.ck li::before{content:"→";position:absolute;left:0;color:var(--accent);font-family:ui-monospace,monospace;font-weight:700}
+code.i{font-size:.86em;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.box h4{font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.box h4 i{font-style:normal;font-family:ui-monospace,monospace;font-size:11px;padding:2px 7px;border-radius:5px;background:var(--blue-soft);color:var(--accent-2)}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--ink-3);display:block;margin-bottom:6px}
+.step h5{font-size:14px;letter-spacing:-.01em;line-height:1.4}
+.step p{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-top:5px}
+.step code{font-size:11px;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--ink);word-break:break-all}
+.step.hit{border-color:var(--accent);background:var(--accent-soft)}
+.step.hit::before{color:var(--accent)}
+
+/* terminal */
+.term{background:var(--term);border:1px solid var(--term-line);border-radius:12px;overflow:hidden;box-shadow:0 14px 34px -22px rgba(0,0,0,.5)}
+.term .bar{display:flex;align-items:center;gap:7px;padding:9px 14px;background:var(--term-bar);border-bottom:1px solid var(--term-line)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#2c3340}
+.term .bar i:nth-child(1){background:#ff6b64}.term .bar i:nth-child(2){background:#ffbe3d}.term .bar i:nth-child(3){background:#37d067}
+.term .bar b{margin-left:8px;font-family:ui-monospace,monospace;font-size:12px;font-weight:500;color:var(--term-dim);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term .bar em{font-style:normal;font-size:11px;color:#9db3de;background:#222c42;padding:1px 8px;border-radius:99px}
+.term pre{padding:15px 18px;overflow-x:auto;font-size:12.8px;line-height:1.7;color:var(--term-ink);tab-size:2}
+.k{color:var(--t-key)}.s{color:var(--t-str)}.n{color:var(--t-num)}.c{color:var(--t-com)}
+.del{display:block;background:rgba(255,90,90,.13);margin:0 -18px;padding:0 18px;color:var(--t-del)}
+.add{display:block;background:rgba(60,200,130,.13);margin:0 -18px;padding:0 18px;color:var(--t-add)}
+.hf{background:rgba(143,180,255,.2);border-radius:3px;padding:0 2px}
+.ht{background:rgba(95,219,164,.26);border-radius:3px;padding:0 2px}
+.cap{font-size:12.5px;color:var(--ink-3);margin-top:10px!important;line-height:1.6}
+
+/* table */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:540px}
+th,td{padding:12px 15px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
+th{background:var(--surface-2);font-weight:600;color:var(--ink);font-size:12.5px;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:500}
+td code{font-size:12px;background:var(--surface-2);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+.note{display:flex;gap:12px;padding:14px 16px;border-radius:12px;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.note i{font-style:normal;font-weight:800;flex:none;font-family:ui-monospace,monospace}
+.note.ok{background:var(--accent-soft)}.note.ok i{color:var(--accent)}
+.note.warn{background:var(--warn-soft)}.note.warn i{color:var(--warn)}
+
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ba>div{min-width:0}
+.lab{font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:5px;display:inline-block;margin-bottom:8px}
+.lab.bad{background:var(--warn-soft);color:var(--warn)}.lab.good{background:var(--accent-soft);color:var(--accent)}
+
+/* legend (capstone) */
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lg{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;border-top:3px solid var(--accent-2)}
+.lg.tot{border-top-color:var(--accent)}
+.lg h5{font-size:14px;margin-bottom:4px}.lg p{font-size:13.5px;line-height:1.6}
+.lg code{font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:4px;color:var(--ink)}
+
+.legend-row{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+.legend-row i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.erd{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.erd img{max-width:100%;height:auto;max-height:640px;width:auto;display:inline-block}
+.erd figcaption{font-size:12.5px;color:#7a808c;margin-top:8px}
+details.more{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;font-size:14.5px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+footer{margin-top:96px;border-top:1px solid var(--line);padding:36px 0 64px;color:var(--ink-3);font-size:14px}
+footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+footer a{margin-right:18px}
+
+@media(max-width:900px){
+  .case-body{grid-template-columns:minmax(0,1fr);gap:28px}
+  .side{position:static}
+  .side dl{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .side dl div.full{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .glance,.cols,.ba,.legend,.three{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:1fr 1fr}
+  .hero{padding-top:56px}
+}
+@media(max-width:480px){.flow{grid-template-columns:1fr}.wrap{padding:0 16px}.side dl{grid-template-columns:1fr}}
+.arch{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.arch svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.arch text{font-family:inherit;fill:var(--ink)}
+.arch .t{font-size:14px;font-weight:650}.arch .s{font-size:11.5px;fill:var(--ink-2)}.arch .g{font-size:13px;font-weight:700;fill:var(--accent)}
+.arch .nd{fill:var(--surface-2);stroke:var(--line);stroke-width:1.2}
+.arch .me{fill:var(--accent-soft);stroke:var(--accent)}
+.arch .ext{fill:none;stroke:var(--ink-3);stroke-dasharray:5 4}
+.arch .hit{fill:var(--accent);stroke:var(--accent)}.arch .on,.arch text.on{fill:var(--bg)}
+.arch .grp{fill:none;stroke:var(--accent);stroke-width:1.4}
+.arch .ar{stroke:var(--ink-3);stroke-width:1.4;fill:none}.arch .mk{fill:var(--ink-3)}
+@media print{.nav{display:none}body::before{display:none}.case{break-before:page}.side{position:static}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">jgit<span>.</span>cloud</a>
+    <ul id="toc">
+      <li><a href="#llm">LLM 가상키</a></li>
+      <li><a href="#sign">수어술술</a></li>
+      <li><a href="#capstone">캡스톤</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="status"><i></i>신입 백엔드 개발 지원</span>
+    <h1>교내 API 이용 관리 시스템의 서버와 DB를 맡은 <em>신입 백엔드 개발자</em></h1>
+    <p class="lead">누가 어떤 값을 입력하고 다음 시스템이 무엇을 받는지, 실제 응답과 저장된 기록까지 열어 확인하는 방식으로 일해 왔습니다. 아래 세 프로젝트는 그 기록을 따라 정리했습니다.</p>
+    <div class="stack"><span>PostgreSQL</span><span>Node.js</span><span>Express</span><span>DeepL API</span><span>REST API</span><span>FastAPI</span><span>Python</span><span>MSSQL</span></div>
+
+    <div class="glance">
+      <a class="gcard" href="#llm"><span class="no">01 / FIRST PROJECT</span><h3>교내 LLM API 가상키 시스템</h3><p>가상키로 들어온 요청이 학생별 사용 기록으로 남는 흐름과 제가 맡은 백엔드·DB 범위</p><div class="kv"><span><b>Role</b> Backend · DB</span><span>Node · PostgreSQL</span></div></a>
+      <a class="gcard" href="#sign"><span class="no">02</span><h3>수어술술</h3><p>DeepL 다국어 번역 연동, 문장 번역에서 났던 응답 형식 오류 수정</p><div class="kv"><span><b>Role</b> Backend API · App 공동</span><span>FastAPI · DeepL</span></div></a>
+      <a class="gcard" href="#capstone"><span class="no">03</span><h3>캡스톤 · AI 기반 다이어트 솔루션(ADD)</h3><p>음식 사진 한 장에 식단 서버가 받는 응답: 음식별 결과와 한 끼 총열량</p><div class="kv"><span><b>Role</b> AI Server</span><span>FastAPI · YOLO</span></div></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= 01 ================= -->
+<section class="case" id="llm">
+  <div class="case-head">
+    <span class="no">01 — FIRST PROJECT</span>
+    <h2>교내 LLM API 가상키 발급·관리 시스템</h2>
+    <p>우송대학교가 수업·연구용 외부 LLM API를 제공하기 위해 추진한 학교 사업에 학생 개발자로 참여해, 가상키 발급·관리 시스템의 백엔드와 DB를 맡았습니다. 공급자 원본 키를 기관이 관리하는 구조입니다. 원본 키는 서버에서만 관리하고, 사용자에게는 기관 정책이 연결된 <b>가상키</b>를 발급합니다. 서버가 이용 기간·한도·사용량을 집행하고, 사용 기록은 키 소유자별로 쌓입니다.</p>
+  </div>
+  <div class="case-body">
+    <aside class="side"><dl>
+      <div><dt>Role</dt><dd>백엔드 · DB</dd></div>
+      <div><dt>Team</dt><dd>팀 프로젝트 · 서버(백엔드·DB)는 전체 개발, 웹 화면의 첫 구현은 다른 팀원</dd></div>
+      <div class="full"><dt>Stack</dt><dd><div class="tags"><span>Node.js</span><span>Express</span><span>PostgreSQL</span><span>Transaction</span><span>Bearer Auth</span></div></dd></div>
+      <div class="full"><dt>Users</dt><dd>학생 · 교수 · 관리자 · 교직원</dd></div>
+    </dl></aside>
+
+    <div class="main">
+      <h3><small>MY SCOPE</small>제가 맡은 범위: 백엔드 · DB</h3>
+      <div class="cols">
+        <div class="box"><h4><i>API</i>백엔드 (Node.js · Express)</h4>
+          <ul class="ck">
+            <li><b>가상키 발급·조회·삭제</b> — 가상키를 난수로 발급하고, DB에는 인증용 HMAC과 재조회용 암호문을 저장</li>
+            <li><b>LLM 요청 중계</b> — 키 인증 → 정책·한도 검사 → 공급자 호출 → 사용량 확정</li>
+            <li><b>역할 + 객체 단위 인가</b> — 교수는 담당 강좌 학생의 키만, 학생은 본인 키만</li>
+            <li><b>요청 승인</b> — 기간 연장·사용량 증설을 승인 시점 상태로 재검증</li>
+          </ul></div>
+        <div class="box"><h4><i>DB</i>데이터베이스 (PostgreSQL)</h4>
+          <ul class="ck">
+            <li><b>핵심 테이블</b> — <code class="i">virtual_keys</code> <code class="i">token_logs</code> <code class="i">usage_settlements</code> <code class="i">course_assignments</code> <code class="i">key_requests</code></li>
+            <li><b>한도 예약·정산</b> — 호출 전 조건부 UPDATE로 예약, 호출 후 실사용량으로 차액 보정</li>
+            <li><b>승인·발급·예산 변경</b>을 트랜잭션으로 묶음</li>
+            <li><b>학교 데이터 동기화</b> — 임시 테이블 검증 후 같은 트랜잭션에서 사본 교체</li>
+          </ul></div>
+      </div>
+
+      <h3><small>ARCHITECTURE</small>시스템 구성</h3>
+      <p>웹과 API 클라이언트가 같은 서버로 들어오고, 서버가 인증·한도·정산을 거쳐 공급자 API를 호출합니다. 상태는 모두 PostgreSQL에 둡니다.</p>
+      <div class="legend-row"><span><i style="background:var(--accent)"></i>제가 맡은 부분</span><span><i style="background:transparent;border:1.5px dashed var(--ink-3)"></i>팀원·외부</span></div>
+      <figure class="arch"><svg viewBox="0 0 560 540" role="img" aria-label="가상키 시스템 구성도" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd ext" x="20" y="10" width="250" height="46" rx="8"/><text class="t " x="145.0" y="30.0" text-anchor="middle">웹 브라우저</text><text class="s " x="145.0" y="48.0" text-anchor="middle">학생 · 교수 · 관리자</text><rect class="nd ext" x="290" y="10" width="250" height="46" rx="8"/><text class="t " x="415.0" y="30.0" text-anchor="middle">API 클라이언트</text><text class="s " x="415.0" y="48.0" text-anchor="middle">Bearer 가상키로 호출</text><rect class="nd ext" x="20" y="92" width="250" height="50" rx="8"/><text class="t " x="145.0" y="114.0" text-anchor="middle">웹 (React · Vite · nginx)</text><text class="s " x="145.0" y="132.0" text-anchor="middle">첫 구현은 팀원, 후속 수정 참여</text><path class="ar" d="M145 56 L145 92" marker-end="url(#ah1)"/><path class="ar" d="M145 142 L145 186" marker-end="url(#ah1)"/><path class="ar" d="M415 56 L415 186" marker-end="url(#ah1)"/><rect class="grp" x="20" y="186" width="520" height="214" rx="12"/><text class="g" x="36" y="208">서버 · Node.js + Express (담당)</text><rect class="nd me" x="36" y="216" width="236" height="44" rx="8"/><text class="t " x="154.0" y="235.0" text-anchor="middle">인증 · 인가 · 호출 제한</text><text class="s " x="154.0" y="253.0" text-anchor="middle">키 검증, 역할·객체 인가, 키별 30회/분</text><rect class="nd me" x="288" y="216" width="236" height="44" rx="8"/><text class="t " x="406.0" y="235.0" text-anchor="middle">라우트 → 서비스</text><text class="s " x="406.0" y="253.0" text-anchor="middle">키 · 정책 · 요청 승인 · 크레딧</text><rect class="nd me" x="36" y="270" width="236" height="44" rx="8"/><text class="t " x="154.0" y="289.0" text-anchor="middle">공급자 어댑터 (게이트웨이)</text><text class="s " x="154.0" y="307.0" text-anchor="middle">사용량 예약 · 호출 · 정산</text><rect class="nd me" x="288" y="270" width="236" height="44" rx="8"/><text class="t " x="406.0" y="289.0" text-anchor="middle">작업 워커</text><text class="s " x="406.0" y="307.0" text-anchor="middle">이미지 등 긴 호출 (SKIP LOCKED)</text><rect class="nd me" x="36" y="324" width="488" height="52" rx="8"/><text class="t " x="280.0" y="347.0" text-anchor="middle">학교 데이터 동기화 · 알림 메일</text><text class="s " x="280.0" y="365.0" text-anchor="middle">임시 테이블 검증 후 한 트랜잭션으로 사본 교체</text><path class="ar" d="M115 400 L115 450" marker-end="url(#ah1)"/><path class="ar" d="M297 400 L297 450" marker-end="url(#ah1)"/><path class="ar" d="M462 400 L462 450" marker-end="url(#ah1)"/><rect class="nd me" x="20" y="450" width="190" height="70" rx="8"/><text class="t " x="115.0" y="482.0" text-anchor="middle">PostgreSQL (담당)</text><text class="s " x="115.0" y="500.0" text-anchor="middle">키 · 사용 · 정산 · 한도 · 큐 · 세션</text><rect class="nd me" x="222" y="450" width="150" height="70" rx="8"/><text class="t " x="297.0" y="482.0" text-anchor="middle">LLM 공급자 API</text><text class="s " x="297.0" y="500.0" text-anchor="middle">호출 · 형식 변환 연동</text><rect class="nd me" x="384" y="450" width="156" height="70" rx="8"/><text class="t " x="462.0" y="482.0" text-anchor="middle">학교 원천 · 메일</text><text class="s " x="462.0" y="500.0" text-anchor="middle">원천 조회 · 메일 발송 연동</text></svg></figure>
+      <p class="cap">서버, 공급자 API·학교 원천·메일 연동, DB가 제가 맡은 부분입니다. 웹 화면의 첫 구현은 팀원이고, 배포 설정은 인프라 담당이 해서 그리지 않았습니다.</p>
+
+      <h3><small>FLOW</small>가상키 요청이 학생별 사용 기록이 되기까지</h3>
+      <div class="flow">
+        <div class="step"><h5>가상키 인증</h5><p><code>Authorization: Bearer</code> 키의 상태·만료를 확인하고 키 소유자(학생)를 특정</p></div>
+        <div class="step"><h5>키 단위 호출 제한</h5><p>인증 <b>이후</b>에 적용해 가상키별 분당 30회 제한</p></div>
+        <div class="step"><h5>정책·단가 확인</h5><p>허용 모델·단가·출력 상한을 확인해 예약량 계산</p></div>
+        <div class="step"><h5>사용량 예약</h5><p><code>reserveUsage</code> 키 한도와 공급자 총량을 한 트랜잭션으로 차감</p></div>
+        <div class="step"><h5>공급자 호출</h5><p>어댑터가 공급자별 메시지·사용량 형식 차이를 흡수</p></div>
+        <div class="step"><h5>사용량 정산</h5><p><code>reconcileUsage</code> 예약과 실사용량의 차액 보정</p></div>
+        <div class="step hit"><h5>token_logs 기록</h5><p><code>virtual_key_id</code>에 연결해 토큰·비용·<code>charged_credits</code>·<code>billing_detail</code> 저장</p></div>
+        <div class="step hit"><h5>학생별 조회</h5><p>키 → 소유자 관계로 본인 화면과 교수의 학생별 사용 현황에 반영</p></div>
+      </div>
+      <p class="cap">공급자 한도를 먼저 예약한 뒤 키 예약이 실패하면 앞선 예약을 해제합니다. 호출 전에 거절된 요청이 공유 한도를 소비하지 않게 하기 위해서입니다.</p>
+
+      <h3><small>EXAMPLE</small>학생 키로 한 번 호출했을 때</h3>
+      <div class="cols">
+        <div class="term"><div class="bar"><i></i><i></i><i></i><b>POST /api/v1/llm/chat</b><em>요약</em></div>
+<pre><span class="k">Authorization:</span> Bearer vk_<span class="c">••••••••</span>
+<span class="c">// 학생에게 발급된 가상키.
+// 공급자 원본 키는 클라이언트에 노출되지 않음</span>
+
+<span class="c">// 본문은 채팅 메시지(문자열 또는
+// 멀티모달). 스트림으로 응답</span></pre></div>
+        <div class="term"><div class="bar"><i></i><i></i><i></i><b>token_logs (한 건)</b><em>구조</em></div>
+<pre>virtual_key_id  <span class="c">→</span> virtual_keys  <span class="c">// 소유자 = 학생</span>
+model           <span class="c">→</span> <span class="n">호출한 모델</span>
+tokens_used     <span class="c">→</span> <span class="n">공급자 보고 토큰 (입력·출력은 별도 컬럼)</span>
+cost_nano_usd   <span class="c">→</span> <span class="n">호출 비용</span>
+charged_credits <span class="c">→</span> <span class="n">내부 배분 단위로 환산</span>
+billing_detail  <span class="c">→</span> <span class="n">정산 근거(jsonb)</span></pre></div>
+      </div>
+      <p class="cap">요청 본문과 로그 컬럼은 구조를 요약한 것이며, 실제 학생 데이터는 싣지 않았습니다.</p>
+
+      <h3><small>SCOPE</small>제가 한 일과 팀원이 한 일</h3>
+      <div class="tbl"><table>
+        <thead><tr><th style="width:22%">영역</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>서버 (백엔드 · DB)</td><td>서버 전체를 개발. 가상키·정산·사용량 흐름 담당. 연결 종료 후 사용량 복구, 빈 답변·생성 오류 전달, 청강생 동기화 SQL 타입 오류 수정, 학교 원천 인증 전환 등 서버 쪽 수정</td></tr>
+          <tr><td>웹 (후속 수정)</td><td>첫 화면·기능 구현은 다른 팀원. 저는 2026-10-12부터 12-02까지 사용자 가이드, 출력 상한·잘림 안내, 승인 대상 고정, 빈 답변 안내, 코드 실습 격리, 스트리밍 중단, 탭별 대화 보존 등 10건을 수정</td></tr>
+          <tr><td>최근 변경 (v0.1.12)</td><td>일일 한도를 없애고 <b>총 지급 크레딧 + 승인 기반 추가 요청</b>으로 전환. 서버는 작업 브랜치 → develop → release → main으로 병합하고 태그를 생성, 웹은 main에 병합</td></tr>
+        </tbody></table></div>
+
+      <h3><small>ERD</small>데이터 구조: 가상키에서 사용 기록까지</h3>
+      <p>가상키(<code class="i">virtual_keys</code>)가 사용 기록의 기준입니다. 호출 한 건은 <code class="i">token_logs</code>에 키 ID와 함께 남고, 호출 전 예약과 호출 후 확정은 <code class="i">usage_settlements</code> 정산 원장이 이어 줍니다. 이미지처럼 오래 걸리는 호출은 <code class="i">jobs</code>로 분리했습니다. 가상키는 난수로 발급하고, DB에는 인증용 HMAC(<code class="i">key_hash</code>)과 재조회용 암호문(<code class="i">key_encrypted</code>)만 저장합니다. 학생의 키는 강좌 배정(<code class="i">course_assignments</code>)에서 나온 예산 안에서 발급됩니다.</p>
+      <div class="legend-row"><span><i style="background:#1f4e79"></i>키·강좌·요청</span><span><i style="background:#0f766e"></i>사용·정산</span><span><i style="background:#7c5a3a"></i>공급자 한도·충전</span><span><i style="background:#475569"></i>관리</span></div>
+      <figure class="erd"><a href="assets/erd-aikey.png" target="_blank" rel="noopener"><img src="assets/erd-aikey.png" alt="가상키, 강좌 배정, 사용 이력, 정산 원장, 공급자 한도 테이블의 관계를 나타낸 ERD" loading="lazy" width="1717" height="2564"></a><figcaption>핵심 테이블과 외래키 관계 · 클릭하면 크게 볼 수 있습니다</figcaption></figure>
+      <p class="cap">관계가 있는 핵심 테이블 16개만 그렸습니다. 이 외에 알림·문의·메일 발송 이력(<code class="i">notifications</code> <code class="i">inquiries</code> <code class="i">notification_email_deliveries</code> <code class="i">admin_mail_recipients</code>), 환율·잔액 보정(<code class="i">exchange_rates</code> <code class="i">provider_balance_adjustments</code>), 세션·호출 제한 카운터(<code class="i">session</code> <code class="i">http_rate_limit_usage</code>), 학교 데이터 동기화 상태와 학교 연계 사본 테이블이 독립적으로 있습니다.</p>
+
+      <h3><small>WHY</small>이 기술·방식을 왜 선택했나</h3>
+      <div class="tbl"><table>
+        <thead><tr><th style="width:27%">상황</th><th>선택한 방식과 이유</th></tr></thead>
+        <tbody>
+          <tr><td>같은 예산을 여러 사용자가 동시에 소비</td><td>조회 후 차감 대신 <code>ACTIVE · 미만료 · 사용량+예약량 ≤ 한도</code>를 UPDATE 조건에 넣어 한 번에 예약</td></tr>
+          <tr><td>실사용량은 호출 후에야 앎</td><td>출력 최대치로 먼저 예약하고, 호출 후 실사용량으로 차액 정산</td></tr>
+          <tr><td>URL의 ID만 바꿔 남의 자원 접근</td><td>역할 검사 뒤에도 담당 강좌·키 소유자 관계를 서버에서 재검사 (객체 수준 인가)</td></tr>
+          <tr><td>승인 화면과 처리 시점의 상태 차이</td><td>요청 행을 잠그고 <code>PENDING</code> 여부와 잔여 예산을 승인 시점에 재확인</td></tr>
+          <tr><td>모델마다 다른 토큰 단가</td><td>비용(nano-USD)을 공급자별 고정 크레딧 기준으로 환산(0.1 단위 올림, <code>BigInt</code> 연산). 예약 시 단가 스냅샷을 보존해, 가격이 갱신돼도 이미 지급한 크레딧의 단위가 바뀌지 않게 함</td></tr>
+          <tr><td>큐·세션·회계 상태의 보관 위치</td><td>별도 큐·캐시를 두지 않고 PostgreSQL에 통합. 작업은 <code>FOR UPDATE SKIP LOCKED</code>로 수령하고 정산은 <code>usage_settlements</code>와 행 잠금으로 처리. DB가 공통 장애 지점이 되는 점은 제약으로 기록</td></tr>
+          <tr><td>공급자 응답 후 DB 기록 전 실패</td><td>호출 유형별 복구 수준 구분 (임베딩은 정산 원장 기준 재시도, 이미지는 불명확하면 자동 재생성 중단)</td></tr>
+        </tbody></table></div>
+      <h3><small>PROBLEMS</small>진행하면서 있었던 문제와 해결</h3>
+      <p>개발하면서 겪은 문제 중 두 건입니다. 어떤 문제였는지, 왜 생겼는지, 어떻게 고쳤는지 순서대로 적었습니다.</p>
+      <div class="cols">
+        <div class="box"><h4><i>서버</i>연결이 끊긴 뒤 사용량 유실</h4>
+          <ul class="ck">
+            <li><b>문제</b> 브라우저 연결을 끊으면 최종 usage 이벤트가 빠져, 이미 쓴 비용을 정산하기 어려움</li>
+            <li><b>원인</b> 사용량 조회에도 같은 중단 signal을 넘겨, 생성 취소가 정산 조회까지 막음</li>
+            <li><b>해결</b> 저장된 <code class="i">responseId</code>로 조회할 때 클라이언트 signal을 분리. 최대 3회 · 회당 5초 · 간격 250ms로 재조회하고, 유료 생성 요청은 다시 보내지 않음</li>
+            <li><b>남은 점</b> 저장된 응답이 없으면 복구를 보장하지 못함</li>
+          </ul></div>
+        <div class="box"><h4><i>웹</i>검토하지 않은 신청까지 승인</h4>
+          <ul class="ck">
+            <li><b>문제</b> 확인 모달을 연 뒤 새 신청이 들어오면, 검토한 목록과 실제 승인 대상이 달라짐</li>
+            <li><b>원인</b> 승인 시점에 대기 목록을 다시 조회해 대상을 정함</li>
+            <li><b>해결</b> 화면에 보여 준 <code class="i">targets</code>와 예산을 그대로 전달하고, 성공·실패를 건별로 집계</li>
+            <li><b>남은 점</b> 화면에서 목록을 고정해도 서버의 상태·예산 검증을 대체하지 못함</li>
+          </ul></div>
+      </div>
+      <p class="cap">이 외에도 빈 답변을 성공으로 처리하던 문제, 출력 상한 때문에 답변이 잘리는 문제, 학교 인증 방식을 원천 인증으로 바꾼 일 등을 겪고 고쳤습니다.</p>
+
+      <div class="note warn"><i>!</i><div><b>알려진 한계.</b> 호출 도중 키가 삭제되면 키 외래키가 필요한 <code class="i">token_logs</code> 행은 남기지 못하지만, 이미 쓴 외부 비용은 공급자 누적액에 반영합니다. 이때 생기는 누적액과 로그 합계의 차이는 운영 대사 항목으로 분리했습니다.</div></div>
+      <div class="note ok"><i>✓</i><div><b>검증 범위.</b> 로컬 자체 점검(21개 파일, 종료 코드 0)까지 실행했고, 통합 시험은 실행하지 않은 범위로 구분했습니다.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 ================= -->
+<section class="case" id="sign">
+  <div class="case-head">
+    <span class="no">02 — TEAM PROJECT</span>
+    <h2>수어술술 · DeepL 다국어 번역과 응답 형식 오류 수정</h2>
+    <p>수어 영상을 한국어 문장으로 인식한 뒤 영어·일본어·중국어로 함께 보여 주는 학습·번역 앱입니다. 저는 서버(FastAPI)에서 DeepL API와 우리말샘 API를 연동하고, 문장 번역이 화면에 뜨지 않던 오류를 수정했습니다. Flutter(Dart)로 만든 Android 앱과 웹 화면은 팀원과 함께 개발했습니다.</p>
+  </div>
+  <div class="case-body">
+    <aside class="side"><dl>
+      <div><dt>Role</dt><dd>백엔드 API · DeepL·우리말샘 연동 · DB · 앱 공동 개발</dd></div>
+      <div><dt>Course</dt><dd>비트고급 41기</dd></div>
+      <div class="full"><dt>Stack</dt><dd><div class="tags"><span>Python</span><span>FastAPI</span><span>DeepL API</span><span>JWT</span><span>MSSQL</span><span>Dart · Flutter</span></div></dd></div>
+      <div class="full"><dt>Repo</dt><dd><a href="https://github.com/Jung-g/signlang_server" target="_blank" rel="noopener">signlang_server ↗</a></dd></div>
+    </dl></aside>
+
+    <div class="main">
+      <h3><small>ARCHITECTURE</small>시스템 구성</h3>
+      <p>Dart 앱이 FastAPI 서버를 호출하고, 서버가 MSSQL과 외부 API(DeepL · 우리말샘)를 연결합니다.</p>
+      <div class="legend-row"><span><i style="background:var(--accent)"></i>제가 맡은 부분</span><span><i style="background:transparent;border:1.5px dashed var(--ink-3)"></i>팀원·외부</span></div>
+      <figure class="arch"><svg viewBox="0 0 560 500" role="img" aria-label="수어술술 구성도" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd me" x="20" y="10" width="520" height="50" rx="8"/><text class="t " x="280.0" y="32.0" text-anchor="middle">앱 · Dart / Flutter</text><text class="s " x="280.0" y="50.0" text-anchor="middle">Android · Web, 공동 개발</text><path class="ar" d="M280 60 L280 100" marker-end="url(#ah2)"/><text class="s" x="292" y="86" text-anchor="start">REST API · JWT</text><rect class="grp" x="20" y="100" width="520" height="262" rx="12"/><text class="g" x="36" y="122">서버 · FastAPI (담당)</text><rect class="nd me" x="36" y="132" width="236" height="44" rx="8"/><text class="t " x="154.0" y="151.0" text-anchor="middle">인증 · 회원</text><text class="s " x="154.0" y="169.0" text-anchor="middle">로그인 · 로그아웃 · JWT 갱신</text><rect class="nd me" x="288" y="132" width="236" height="44" rx="8"/><text class="t " x="406.0" y="151.0" text-anchor="middle">학습 · 달력</text><text class="s " x="406.0" y="169.0" text-anchor="middle">코스 · 단계 · 이력</text><rect class="nd me" x="36" y="186" width="236" height="44" rx="8"/><text class="t " x="154.0" y="205.0" text-anchor="middle">사전 · 북마크</text><text class="s " x="154.0" y="223.0" text-anchor="middle">우리말샘 결과를 DB에 캐시</text><rect class="nd me" x="288" y="186" width="236" height="44" rx="8"/><text class="t " x="406.0" y="205.0" text-anchor="middle">번역 /translate</text><text class="s " x="406.0" y="223.0" text-anchor="middle">수어 → 텍스트, 텍스트 → 수어</text><rect class="nd hit" x="36" y="240" width="488" height="46" rx="8"/><text class="t on" x="280.0" y="260.0" text-anchor="middle">DeepL 연동</text><text class="s on" x="280.0" y="278.0" text-anchor="middle">한국어 → EN · JA · ZH, serialize_result로 응답 통일</text><rect class="nd ext" x="36" y="296" width="488" height="50" rx="8"/><text class="t " x="280.0" y="318.0" text-anchor="middle">수어 인식 · 한글↔수어 변환 모듈</text><text class="s " x="280.0" y="336.0" text-anchor="middle">서버가 호출하는 팀 모듈</text><path class="ar" d="M115 362 L115 410" marker-end="url(#ah2)"/><path class="ar" d="M297 362 L297 410" marker-end="url(#ah2)"/><path class="ar" d="M462 362 L462 410" marker-end="url(#ah2)"/><rect class="nd me" x="20" y="410" width="190" height="70" rx="8"/><text class="t " x="115.0" y="442.0" text-anchor="middle">MSSQL (담당)</text><text class="s " x="115.0" y="460.0" text-anchor="middle">SQLAlchemy · pyodbc, 9개 테이블</text><rect class="nd me" x="222" y="410" width="150" height="70" rx="8"/><text class="t " x="297.0" y="442.0" text-anchor="middle">DeepL API</text><text class="s " x="297.0" y="460.0" text-anchor="middle">다국어 번역 연동</text><rect class="nd me" x="384" y="410" width="156" height="70" rx="8"/><text class="t " x="462.0" y="442.0" text-anchor="middle">우리말샘 API</text><text class="s " x="462.0" y="460.0" text-anchor="middle">단어 뜻 조회 연동</text></svg></figure>
+      <p class="cap">수어 인식과 한글↔수어 변환 모듈은 서버가 호출하는 팀 모듈입니다. 제가 맡은 범위는 서버 API, DeepL·우리말샘 연동, DB이고, 앱은 공동으로 개발했습니다.</p>
+
+      <h3><small>ERD</small>데이터 구조: 학습 코스, 사전, 북마크</h3>
+      <p>수어 학습 앱의 데이터를 사용자 · 학습 · 사전 세 묶음으로 나눴습니다.</p>
+      <ul class="ck">
+        <li><b>사용자</b> — <code class="i">User</code> 계정 정보, <code class="i">Token</code> 로그인 때 발급한 리프레시 토큰(로그아웃하면 해당 사용자 행 삭제)</li>
+        <li><b>학습</b> — <code class="i">Study</code> 코스, <code class="i">Study_step_meta</code> 코스의 단계와 이름, <code class="i">Study_step</code> 단계별 학습 단어와 순서, <code class="i">Study_records</code> 사용자의 단계 완료 기록과 시간</li>
+        <li><b>사전</b> — <code class="i">Word</code> 사전·학습에 쓰는 모든 단어, <code class="i">WordDetail</code> 품사와 뜻, <code class="i">BookMark</code> 사용자별 북마크</li>
+      </ul>
+      <figure class="erd"><a href="assets/erd-signlang.png" target="_blank" rel="noopener"><img src="assets/erd-signlang.png" alt="사용자, 학습 코스, 단어, 북마크 테이블의 관계를 나타낸 ERD" loading="lazy" width="1488" height="848"></a><figcaption>수어술술 ERD · 클릭하면 크게 볼 수 있습니다</figcaption></figure>
+      <div class="note ok"><i>✓</i><div><b>외부 API 호출을 줄이는 구조.</b> 단어의 뜻은 <code class="i">WordDetail</code>에 있으면 바로 쓰고, 없으면 우리말샘 API로 조회해 클라이언트에 보낸 뒤 저장합니다. 다음 요청부터는 외부 API 없이 DB에서 읽습니다. 북마크를 해제하면 <code class="i">BookMark</code> 행만 지우고 단어 정보는 남겨 둡니다.</div></div>
+
+      <h3><small>FEATURE</small>DeepL 다국어 번역 연동</h3>
+      <ul class="ck">
+        <li>인식된 한국어 결과(<code class="i">final_sentence</code>)를 <b>EN-US · JA · ZH</b> 세 언어로 번역</li>
+        <li>API 키는 <code class="i">keys.env</code>에서 환경변수로 읽어 코드에 두지 않음</li>
+        <li>한 번의 응답에 <code class="i">korean · english · japanese · chinese</code>를 모두 담아 앱이 선택한 언어를 바로 표시</li>
+      </ul>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><b>GET /translate/translate_latest → 응답 형식</b><em>JSON</em></div>
+<pre>{
+  <span class="s">"korean"</span>:   <span class="s">"안녕하세요 만나서 반갑습니다"</span>,
+  <span class="s">"english"</span>:  { <span class="s">"text"</span>: <span class="s">"Hello, nice to meet you"</span>, <span class="s">"원본언어"</span>: <span class="s">"KO"</span> },
+  <span class="s">"japanese"</span>: { <span class="s">"text"</span>: <span class="s">"こんにちは、はじめまして"</span>,   <span class="s">"원본언어"</span>: <span class="s">"KO"</span> },
+  <span class="s">"chinese"</span>:  { <span class="s">"text"</span>: <span class="s">"你好，很高兴认识你"</span>,         <span class="s">"원본언어"</span>: <span class="s">"KO"</span> }
+}</pre></div>
+      <p class="cap">키 이름과 구조는 서버 코드 그대로이고, 번역 문장 값은 예시입니다.</p>
+
+      <h3><small>BUG FIX</small>단어는 되는데 문장은 안 뜬다</h3>
+      <div class="cols">
+        <div class="box"><h4>문제 · 확인</h4><p style="font-size:14.5px">단어 하나는 번역되는데 문장을 넣으면 결과가 뜨지 않았습니다. DeepL이 돌려준 값을 열어 보니 <b>번역은 이미 끝나 있었고</b>, 결과가 단일 객체가 아니라 <b>목록(list)</b>으로 반환되는 경우가 있었습니다.</p></div>
+        <div class="box"><h4>원인 · 해결</h4><p style="font-size:14.5px">번역 결과가 목록으로 반환된 경우에도 단일 결과처럼 <code class="i">.text</code>에 접근해 응답 생성에 실패했습니다. 번역이 아니라 <b>입력·반환 형식</b>의 문제였고, 목록의 각 항목에서 번역문을 꺼내 순서대로 합치도록 수정했습니다.</p></div>
+      </div>
+      <div class="ba">
+        <div><span class="lab bad">BEFORE · 구조</span>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><b>serialize_result</b></div>
+<pre><span class="k">def</span> serialize_result(r):
+<span class="del">    return {"text": r.text,
+            "원본언어": r.detected_source_lang}</span>
+<span class="c"># r이 list이면 .text 접근에서 오류</span></pre></div></div>
+        <div><span class="lab good">AFTER · 실제 코드</span>
+          <div class="term"><div class="bar"><i></i><i></i><i></i><b>serialize_result</b></div>
+<pre><span class="k">def</span> serialize_result(r):
+<span class="add">    if isinstance(r, list):
+        text = " ".join([i.text for i in r])
+        lang = r[0].detected_source_lang if r else None
+        return {"text": text, "원본언어": lang}</span>
+    <span class="k">else</span>:
+        return {"text": r.text,
+                "원본언어": r.detected_source_lang}</pre></div></div>
+      </div>
+      <p class="cap">수정 전 코드는 문제 구조를 보여 주려고 재구성한 것이고, 수정 후는 서버 코드와 같습니다.</p>
+      <div class="note ok"><i>✓</i><div><b>결과</b> 선택한 언어로 문장 전체가 표시되었고, 언어 선택과 다국어 입력 처리도 모바일 화면에서 다시 확인했습니다.</div></div>
+      <div class="note warn"><i>→</i><div><b>돌아보면</b> 오류가 난 뒤에야 실제 응답을 열어 봤습니다. 이후로는 작업을 시작할 때 응답을 쓸 사람과 예시 한 건부터 맞춰 봅니다.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 ================= -->
+<section class="case" id="capstone">
+  <div class="case-head">
+    <span class="no">03 — CAPSTONE</span>
+    <h2>AI 기반 다이어트 솔루션(ADD) | 음식 사진 분석 API</h2>
+    <p>저장소 이름은 Dance-diet입니다. 춤으로 운동하고 기존 식사의 섭취량을 관리하는 AI 다이어트 앱입니다. 저는 <b>AI 서버</b>를 맡아 음식 사진을 분석하는 API를 만들었고, 식단 서버를 맡은 팀원이 이 API를 호출해 식단 기록을 만듭니다.</p>
+  </div>
+  <div class="case-body">
+    <aside class="side"><dl>
+      <div><dt>Role</dt><dd>AI 서버 · 모델 연동</dd></div>
+      <div><dt>Term</dt><dd>2026학년도 1학기 · 3인</dd></div>
+      <div class="full"><dt>Stack</dt><dd><div class="tags"><span>FastAPI</span><span>Pydantic</span><span>YOLO</span><span>Optuna</span></div></dd></div>
+      <div class="full"><dt>Repo</dt><dd><a href="https://github.com/DEDOOOAD/dance-diet-ai_server/tree/ai_server" target="_blank" rel="noopener">dance-diet-ai_server ↗</a></dd></div>
+    </dl></aside>
+
+    <div class="main">
+      <h3><small>ARCHITECTURE</small>AI 서버 구성</h3>
+      <p>식단 서버가 보낸 사진 한 장을 받아 음식별 결과와 총열량을 돌려주는 AI 서버만 그렸습니다. 앱과 DB는 팀원이 맡았습니다.</p>
+      <div class="legend-row"><span><i style="background:var(--accent)"></i>제가 맡은 부분</span><span><i style="background:transparent;border:1.5px dashed var(--ink-3)"></i>팀원·외부</span></div>
+      <figure class="arch"><svg viewBox="0 0 560 470" role="img" aria-label="AI 서버 구성도" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L10 5 L0 10 z"/></marker></defs><rect class="nd ext" x="20" y="10" width="520" height="52" rx="8"/><text class="t " x="280.0" y="33.0" text-anchor="middle">식단 서버 (팀원 담당)</text><text class="s " x="280.0" y="51.0" text-anchor="middle">앱 React · DB Supabase도 팀원 담당</text><path class="ar" d="M120 62 L120 104" marker-end="url(#ah3)"/><text class="s" x="132" y="88" text-anchor="start">POST /api/food/analyze</text><path class="ar" d="M480 104 L480 62" marker-end="url(#ah3)"/><text class="s" x="468" y="88" text-anchor="end">응답 JSON</text><rect class="grp" x="20" y="104" width="520" height="262" rx="12"/><text class="g" x="36" y="126">AI 서버 · FastAPI + Pydantic (담당)</text><rect class="nd me" x="36" y="136" width="488" height="44" rx="8"/><text class="t " x="280.0" y="155.0" text-anchor="middle">요청 검증</text><text class="s " x="280.0" y="173.0" text-anchor="middle">uuid · image_base64 · image_filename, 빈 이미지·잘못된 base64는 400</text><rect class="nd me" x="36" y="190" width="238" height="44" rx="8"/><text class="t " x="155.0" y="209.0" text-anchor="middle">YOLO 음식 탐지 (100종)</text><text class="s " x="155.0" y="227.0" text-anchor="middle">Gemini 결과가 없을 때 사용</text><rect class="nd me" x="286" y="190" width="238" height="44" rx="8"/><text class="t " x="405.0" y="209.0" text-anchor="middle">Gemini 비전 모델</text><text class="s " x="405.0" y="227.0" text-anchor="middle">결과가 있으면 우선 사용</text><rect class="nd me" x="36" y="244" width="488" height="44" rx="8"/><text class="t " x="280.0" y="263.0" text-anchor="middle">칼로리 조회</text><text class="s " x="280.0" y="281.0" text-anchor="middle">label → 식약처 DB 칼로리, 0이면 경고 로그</text><rect class="nd hit" x="36" y="298" width="488" height="52" rx="8"/><text class="t on" x="280.0" y="321.0" text-anchor="middle">응답 조립: foods[] + total_calories</text><text class="s on" x="280.0" y="339.0" text-anchor="middle">합계 = round(sum(음식별 칼로리), 1)</text><path class="ar" d="M150 366 L150 402" marker-end="url(#ah3)"/><path class="ar" d="M410 366 L410 402" marker-end="url(#ah3)"/><rect class="nd me" x="20" y="402" width="250" height="56" rx="8"/><text class="t " x="145.0" y="427.0" text-anchor="middle">YOLO 가중치</text><text class="s " x="145.0" y="445.0" text-anchor="middle">1차 · 2차 학습, mAP50-95 0.8595</text><rect class="nd me" x="290" y="402" width="250" height="56" rx="8"/><text class="t " x="415.0" y="427.0" text-anchor="middle">food_db.csv</text><text class="s " x="415.0" y="445.0" text-anchor="middle">식약처 식품영양성분 DB</text></svg></figure>
+      <p class="cap">점선은 팀원이 맡은 부분입니다. YOLO와 Gemini는 같은 응답 형식으로 합쳐집니다.</p>
+
+      <h3><small>CONTRACT</small>음식 사진 한 장이 지나가는 길</h3>
+      <div class="flow">
+        <div class="step"><h5>앱 → 식단 서버</h5><p><code>POST /api/food/intake</code> 이미지 파일 업로드</p></div>
+        <div class="step"><h5>식단 서버 검증·저장</h5><p>사용자·이미지 형식 확인 후 스토리지 저장</p></div>
+        <div class="step hit"><h5>AI 서버 분석</h5><p><code>POST /api/food/analyze</code> base64 이미지를 받아 음식 탐지·칼로리 조회</p></div>
+        <div class="step"><h5>식단 서버 기록</h5><p>응답을 모델로 검증하고 음식별 행으로 저장</p></div>
+      </div>
+
+      <h3><small>RESPONSE</small>식단 서버가 받는 응답</h3>
+      <p>AI 서버 요청은 <code class="i">uuid</code> · <code class="i">image_base64</code> · <code class="i">image_filename</code> 세 필드이고, 응답은 아래 스키마(<code class="i">FoodAnalysisResponse</code>)로 고정했습니다. 두 서버가 같은 Pydantic 모델을 기준으로 주고받습니다.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><b>200 OK · POST /api/food/analyze</b><em>JSON</em></div>
+<pre>{
+  <span class="s">"uuid"</span>: <span class="s">"(사용자 UUID)"</span>,
+  <span class="hf"><span class="s">"foods"</span>: [
+    { <span class="s">"label"</span>: <span class="s">"공기밥"</span>,   <span class="s">"calories"</span>: <span class="n">300.0</span>, <span class="s">"confidence"</span>: <span class="n">0.96</span> },
+    { <span class="s">"label"</span>: <span class="s">"된장찌개"</span>, <span class="s">"calories"</span>: <span class="n">150.0</span>, <span class="s">"confidence"</span>: <span class="n">0.91</span> },
+    { <span class="s">"label"</span>: <span class="s">"김치"</span>,     <span class="s">"calories"</span>: <span class="n">30.0</span>,  <span class="s">"confidence"</span>: <span class="n">0.88</span> }
+  ]</span>,
+  <span class="ht"><span class="s">"total_calories"</span>: <span class="n">480.0</span></span>,
+  <span class="s">"image_filename"</span>: <span class="s">"lunch.jpg"</span>,
+  <span class="s">"source"</span>: <span class="s">"ai-food-server"</span>,
+  <span class="s">"analyzed_at"</span>: <span class="s">"2026-05-20T12:31:07+09:00"</span>,
+  <span class="s">"note"</span>: <span class="n">null</span>
+}</pre></div>
+      <p class="cap">필드 이름과 구조, <code class="i">source</code> 값은 서버 코드 그대로입니다. 음식 이름·칼로리·신뢰도 숫자는 예시입니다.</p>
+
+      <div class="legend">
+        <div class="lg"><h5>음식별 분석 결과 · <code>foods[]</code></h5><p>탐지된 음식마다 <b>이름(label) · 예상 칼로리 · 인식 신뢰도</b>를 한 묶음으로 담습니다. 밥과 국이 같이 찍혀도 각각 구분되어, 식단 서버가 음식별 행으로 저장할 수 있습니다.</p></div>
+        <div class="lg tot"><h5>한 끼 총열량 · <code>total_calories</code></h5><p>목록과 <b>별도 필드</b>입니다. AI 서버가 <code>round(sum(음식별 칼로리), 1)</code>로 계산해 함께 보내므로 앱은 합계를 다시 더하지 않아도 됩니다.</p></div>
+      </div>
+
+      <h3><small>DETAIL</small>칼로리는 어디서 오는가</h3>
+      <ul class="ck">
+        <li>YOLO가 음식 후보와 신뢰도를 내면, 라벨로 <b>식약처 식품영양성분 DB</b>(<code class="i">food_db.csv</code>)에서 칼로리를 조회합니다.</li>
+        <li>조회 결과가 0이면 경고 로그를 남겨, 사전에 없는 음식을 나중에 찾을 수 있게 했습니다.</li>
+        <li>YOLO와 함께 Gemini 비전 모델(<code class="i">gemini-2.5-flash-lite</code>)을 사용합니다. Gemini가 음식 목록을 돌려주면 그 결과를 우선 사용하고, 어느 경로든 응답 형식은 같습니다.</li>
+        <li>이미지가 비었거나 base64가 잘못되면 400, 분석 중 예외는 500으로 응답합니다.</li>
+      </ul>
+
+      <h3><small>FAILURE</small>식단 서버는 실패해도 형식을 지킵니다</h3>
+      <p>식단 서버(<code class="i">FoodIntakeAnalysisResponse</code>)는 AI 분석이 실패하면 예외를 그대로 앱에 노출하지 않고, 음식 목록은 비우고 열량은 0으로 둔 같은 형식의 응답에 실패 <code class="i">note</code>를 담아 돌려줍니다. 식단 업로드 흐름이 끊기지 않게 하기 위해서입니다.</p>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><b>식단 서버 응답 · AI 분석 실패 시</b><em>JSON</em></div>
+<pre>{
+  <span class="s">"foods"</span>: [],
+  <span class="s">"total_calories"</span>: <span class="n">0.0</span>,
+  <span class="s">"source"</span>: <span class="s">"(식단 서버)"</span>,
+  <span class="s">"analyzed_at"</span>: <span class="s">"2026-05-20T12:31:07+09:00"</span>,
+  <span class="s">"note"</span>: <span class="s">"(실패 사유)"</span>
+}</pre></div>
+      <p class="cap">구조는 응답 모델 기준이고, note 문구는 자리 표시입니다. 성공 시에는 음식별 행이 <code class="i">DailyFoodLog</code>에 저장되고 조회 때 같은 날짜 행을 모아 총 섭취 칼로리를 계산합니다.</p>
+
+      <h3><small>MODEL</small>모델 성능 근거</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>학습</th><th>Precision</th><th>Recall</th><th>mAP50-95</th></tr></thead>
+        <tbody>
+          <tr><td>1차 (음식 100종)</td><td>0.8586</td><td>0.8727</td><td>0.8054</td></tr>
+          <tr><td>2차 (1차 best weight에서 추가 학습)</td><td>0.9055</td><td>0.9254</td><td><b style="color:var(--accent)">0.8595</b></td></tr>
+        </tbody></table></div>
+      <p class="cap">AI 허브 「건강관리를 위한 음식 이미지」 데이터에서 100종을 골라 학습했고, Optuna로 하이퍼파라미터를 탐색했습니다. 조명이나 음식 겹침, 학습에 없는 음식에서는 정확도가 떨어질 수 있다는 한계가 있습니다.</p>
+
+      <h3><small>RETROSPECTIVE</small>팀 회고</h3>
+      <div class="three">
+        <div class="box"><h4>서버를 나눈 이유</h4><p style="font-size:14px">AI 분석은 계산 비용이 커서 일반 서버와 분리했습니다. 응답 스키마만 유지하면 모델을 바꿔도 식단 서버는 수정하지 않아도 됩니다.</p></div>
+        <div class="box"><h4>아쉬웠던 점</h4><p style="font-size:14px">두 서버가 주고받을 형식을 좀 더 일찍 맞춰 봤으면 좋았겠다는 아쉬움이 남았습니다.</p></div>
+        <div class="box"><h4>다음에는</h4><p style="font-size:14px">시작할 때 예시 응답 한 건을 쓰는 쪽과 함께 열어 보고, 합계와 항목 같은 구분부터 확정하겠습니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="case" id="way">
+  <div class="case-head">
+    <span class="no">WORKING STYLE</span>
+    <h2>백엔드 개발자로 일할 때의 방식</h2>
+    <p>세 프로젝트에서 같은 아쉬움이 반복됐습니다. 응답이나 형식을 쓰는 사람과 미리 맞춰 보지 않았다는 점입니다. 그래서 이렇게 일하려 합니다.</p>
+  </div>
+  <div class="main" style="margin-top:36px">
+    <div class="three">
+      <div class="box"><h4><i>1</i>사례 하나로 시작</h4><p style="font-size:14px">기능을 요청한 사람에게 평소 처리하는 사례 하나를 먼저 보여 달라고 합니다.</p></div>
+      <div class="box"><h4><i>2</i>입력과 인수 정리</h4><p style="font-size:14px">그 사례로 누가 어떤 값을 입력하고, 다음 담당자가 무엇을 확인해야 하는지 정리합니다.</p></div>
+      <div class="box"><h4><i>3</i>처음부터 다시 실행</h4><p style="font-size:14px">구현한 뒤 같은 사례를 처음부터 실행해, 저장된 기록과 다음 시스템이 받은 값까지 확인합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap"><div class="row">
+    <span><b style="color:var(--ink)">정근</b> · 신입 백엔드 개발</span>
+    <span>
+      <a href="https://github.com/Jung-g" target="_blank" rel="noopener">GitHub 프로필 ↗</a>
+      <a href="https://github.com/Jung-g/signlang_server" target="_blank" rel="noopener">수어술술 서버 ↗</a>
+      <a href="https://github.com/DEDOOOAD/dance-diet-ai_server/tree/ai_server" target="_blank" rel="noopener">Dance-diet AI 서버 ↗</a>
+    </span>
+  </div></div>
+</footer>
+
+<script>
+(function(){
+  try{
+    var links=[].slice.call(document.querySelectorAll('#toc a'));
+    var map=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+    function onScroll(){
+      var y=window.scrollY+120,cur=-1;
+      map.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i});
+      links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+    }
+    window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
